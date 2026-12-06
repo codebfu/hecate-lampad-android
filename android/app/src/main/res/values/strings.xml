@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 Gaultier HUBERT
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <string name="app_name">Hecate Lampad</string>
+    <string name="accessibility_label">Hecate Lampad remote control</string>
+    <string name="accessibility_description">Lets the Hecate Lampad agent capture the screen, read on-screen elements and inject taps, swipes and text when an approved Hecate command asks for it. Commands are signed by your Hecate server and may require operator approval.</string>
+    <string name="device_admin_label">Hecate Lampad device management</string>
+    <string name="device_admin_description">Allows silent package installation and reboot when the app is provisioned as device owner.</string>
+    <string name="notification_channel">Agent service</string>
+    <string name="notification_running">Connected to %1$s</string>
+    <string name="notification_waiting">Waiting for enrollment</string>
+    <string name="notification_install_channel">Package installs</string>
+    <string name="notification_install_title">Package install needs confirmation</string>
+    <string name="notification_install_text">Tap to confirm the installation requested by Hecate.</string>
+</resources>

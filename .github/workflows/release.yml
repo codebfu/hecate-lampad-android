@@ -1,0 +1,77 @@
+# Copyright (C) 2026 Gaultier HUBERT
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Release (packages)
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: hecate-lampad-android
+
+jobs:
+  android-apk:
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          path: hecate-lampad-android
+
+      - name: Resolve hecate-lampad-core ref
+        run: echo "CORE_REF=$(tr -d '[:space:]' < ci/hecate-lampad-core.ref)" >> "$GITHUB_ENV"
+
+      - name: Checkout hecate-lampad-core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: codebfu/hecate-lampad-core
+          ref: ${{ env.CORE_REF }}
+          path: hecate-lampad-core
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master pin
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked --version 4.1.2
+
+      - name: Use JDK 17
+        run: echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
+
+      - name: Install Android SDK packages
+        run: bash ci/install-android-sdk.sh
+
+      - name: Configure release signing
+        env:
+          ANDROID_SIGNING_KEYSTORE_B64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_B64 }}
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+        run: bash ci/write-signing-config.sh
+
+      - name: Build signed .apk
+        env:
+          VERSION: ${{ github.event.release.tag_name }}
+          REQUIRE_RELEASE_SIGNING: "1"
+        run: |
+          export HECATE_AGENT_VERSION="${VERSION#v}"
+          bash scripts/package-apk.sh
+          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify --print-certs dist/*.apk
+
+      - name: Upload assets
+        uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
+        with:
+          files: |
+            hecate-lampad-android/dist/*.apk
+            hecate-lampad-android/dist/*.apk.sha256
+          fail_on_unmatched_files: true

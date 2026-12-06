@@ -1,0 +1,103 @@
+# Copyright (C) 2026 Gaultier HUBERT
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+# hecate-lampad-core is a path dependency (../hecate-lampad-core): check both
+# repositories out side by side, the core at the ref pinned in ci/hecate-lampad-core.ref.
+defaults:
+  run:
+    working-directory: hecate-lampad-android
+
+jobs:
+  rust:
+    name: Rust tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: hecate-lampad-android
+
+      - name: Resolve hecate-lampad-core ref
+        run: echo "CORE_REF=$(tr -d '[:space:]' < ci/hecate-lampad-core.ref)" >> "$GITHUB_ENV"
+
+      - name: Checkout hecate-lampad-core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: codebfu/hecate-lampad-core
+          ref: ${{ env.CORE_REF }}
+          path: hecate-lampad-core
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master pin
+        with:
+          toolchain: stable
+
+      - name: Run tests
+        run: cargo test --locked
+
+  android:
+    name: Android build, lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: hecate-lampad-android
+
+      - name: Resolve hecate-lampad-core ref
+        run: echo "CORE_REF=$(tr -d '[:space:]' < ci/hecate-lampad-core.ref)" >> "$GITHUB_ENV"
+
+      - name: Checkout hecate-lampad-core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: codebfu/hecate-lampad-core
+          ref: ${{ env.CORE_REF }}
+          path: hecate-lampad-core
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master pin
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked --version 4.1.2
+
+      - name: Use JDK 17
+        run: echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
+
+      - name: Install Android SDK packages
+        run: bash ci/install-android-sdk.sh
+
+      - name: Build, lint and test
+        working-directory: hecate-lampad-android/android
+        run: bash gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: hecate-lampad-android-debug
+          path: hecate-lampad-android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lint-report
+          path: hecate-lampad-android/android/app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore

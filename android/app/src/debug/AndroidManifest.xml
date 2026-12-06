@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 Gaultier HUBERT
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  Debug-only test hook; absent from release builds.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".DebugBridgeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="io.github.codebfu.hecate.lampad.DEBUG_CALL" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

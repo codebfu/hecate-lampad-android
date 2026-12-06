@@ -1,0 +1,33 @@
+[package]
+name = "hecate-lampad-android"
+description = "Hecate lampad agent for Android (JNI library embedded in the APK)"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "GPL-3.0-or-later"
+authors = ["Gaultier HUBERT"]
+publish = false
+
+[lib]
+name = "hecate_lampad_android"
+# cdylib for the APK, rlib for host unit tests.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Local path while the host bridge lands in hecate-lampad-core; switch to a
+# pinned git rev (like hecate-lampad) once the core branch is published.
+hecate-lampad-core = { path = "../hecate-lampad-core" }
+jni = "0.21"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"

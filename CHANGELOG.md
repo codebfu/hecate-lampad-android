@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 — Unreleased
+
+- Initial Android lampad: a single APK (minSdk 30, arm64-v8a + x86_64) embedding
+  hecate-lampad-core through a Rust JNI library and an in-process host bridge.
+- Enrollment by form, `hecate-lampad://enroll` deep link, or QR code scan; foreground
+  service with boot/update restart and optional wake lock.
+- `desktop.*` commands without a helper: accessibility screenshots, taps, long-press,
+  swipes, text input, keys, windows, app launch, frame sessions (shell `input`/`screencap`
+  fallback with root or Shizuku).
+- `android.*` commands: status, global keys, screen wake, accessibility tree dump/click,
+  package list/install/uninstall/stop, intent start.
+- Optional privileges detected at runtime (root `su`, Shizuku, device owner) and reported
+  as `android:*` tags; they unlock elevated `shell.run`, `system.reboot`, silent installs.
+- `agent.update` installs the signed APK through PackageInstaller (silent as device owner
+  or installer of record, `pm install` with root/Shizuku, otherwise confirmed on device).
+- CI: Rust tests, Gradle unit tests, Android Lint and debug APK on every push; signed release
+  APK attached to GitHub releases and published to the feature repository (aarch64 + x86_64).
