@@ -35,6 +35,7 @@ class HostBridge(private val context: Context) {
     private val apps = Apps(context, installer)
     private val ui = UiTree(context, input, apps)
     private val clipboard = Clipboard(context)
+    private val unlocker = KeyguardUnlocker(context, RemoteUnlockStore(context))
 
     /** Called through JNI: `(Ljava/lang/String;Ljava/lang/String;[B)[B`. */
     fun call(method: String, params: String, payload: ByteArray?): ByteArray = try {
@@ -77,6 +78,8 @@ class HostBridge(private val context: Context) {
         "android.status" -> BridgeResult(status())
         "android.key" -> input.globalKey(params.getString("key"))
         "android.screen.wake" -> wake()
+        "android.screen.unlock" -> unlocker.unlock()
+        "android.screen.lock" -> unlocker.lock()
         "android.ui.dump" -> ui.dump(params)
         "android.ui.click" -> ui.click(params)
         "android.app.list" -> apps.list(params)
@@ -136,6 +139,7 @@ class HostBridge(private val context: Context) {
             .put("shizuku_needs_permission", Privileges.shizukuNeedsPermission())
             .put("screen_on", power.isInteractive)
             .put("locked", keyguard.isKeyguardLocked)
+            .also { unlocker.putStatus(it) }
             .put("battery_percent", if (level >= 0 && scale > 0) level * 100 / scale else JSONObject.NULL)
             .put("charging", plugged)
             .put("ignoring_battery_optimizations", power.isIgnoringBatteryOptimizations(context.packageName))

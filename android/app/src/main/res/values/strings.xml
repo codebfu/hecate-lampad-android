@@ -4,7 +4,7 @@
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
-    <string name="app_name">Hecate Lampad</string>
+    <string name="app_name" translatable="false">Hecate Lampad</string>
     <string name="accessibility_label">Hecate Lampad remote control</string>
     <string name="accessibility_description">Lets the Hecate Lampad agent capture the screen, read on-screen elements and inject taps, swipes and text when an approved Hecate command asks for it. Commands are signed by your Hecate server and may require operator approval.</string>
     <string name="device_admin_label">Hecate Lampad device management</string>
@@ -15,4 +15,24 @@
     <string name="notification_install_channel">Package installs</string>
     <string name="notification_install_title">Package install needs confirmation</string>
     <string name="notification_install_text">Tap to confirm the installation requested by Hecate.</string>
+
+    <!-- Remote unlock (opt-in) -->
+    <string name="remote_unlock_title">Remote unlock</string>
+    <string name="remote_unlock_open">Remote unlock…</string>
+    <string name="remote_unlock_intro">Lets the Hecate command android.screen.unlock type your lock-screen PIN or password for you. Off by default.</string>
+    <string name="remote_unlock_state_off">Status: disabled. No code is stored on this device.</string>
+    <string name="remote_unlock_state_on">Status: ENABLED (%1$s). The code is stored encrypted on this device.</string>
+    <string name="remote_unlock_risks_title">Read before enabling</string>
+    <string name="remote_unlock_risks">• Anyone allowed to run android.screen.unlock on this device in Hecate (and anyone who controls your Hecate server or its signing key) can unlock your phone and reach all your data. The command is high risk and requires approval, but it is only as safe as your Hecate access controls.\n\n• Your PIN/password is stored on this device, encrypted with a key held in the Android Keystore. It never leaves the device and is never sent to Hecate, but malware or a compromise of this app could recover it.\n\n• This weakens the protection of your lock screen. Do not enable it on a phone holding very sensitive data.\n\n• It cannot unlock the phone after a reboot until you have unlocked it once by hand (including automatic reboots).\n\n• One attempt per command, never retried. If the attempt fails (wrong or changed code), remote unlock disables itself and erases the code; re-enable it here. Failed attempts still count toward the lock-screen throttling.\n\n• Never enter a duress (wipe) PIN or password here: typing it on the lock screen would erase the device.\n\n• Pattern locks are not supported. The phone is not re-locked automatically: use android.screen.lock.</string>
+    <string name="remote_unlock_accept">I have read and understand these risks</string>
+    <string name="remote_unlock_type_pin">PIN</string>
+    <string name="remote_unlock_type_password">Password</string>
+    <string name="remote_unlock_secret_hint">Lock-screen PIN or password</string>
+    <string name="remote_unlock_confirm_hint">Enter it again</string>
+    <string name="remote_unlock_enable">Enable remote unlock</string>
+    <string name="remote_unlock_disable">Disable and erase the code</string>
+    <string name="remote_unlock_enabled_toast">Remote unlock enabled</string>
+    <string name="remote_unlock_disabled_toast">Remote unlock disabled, code erased</string>
+    <string name="remote_unlock_need_accept">Tick the risk acknowledgement first.</string>
+    <string name="remote_unlock_error">Could not store the code: %1$s</string>
 </resources>

@@ -42,6 +42,7 @@ class MainActivity : Activity() {
     private lateinit var tokenInput: EditText
     private lateinit var tagsInput: EditText
     private lateinit var permissions: LinearLayout
+    private lateinit var remoteUnlockText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -151,6 +152,13 @@ class MainActivity : Activity() {
             }
         })
 
+        column.addView(heading(getString(R.string.remote_unlock_title)))
+        remoteUnlockText = TextView(this)
+        column.addView(remoteUnlockText)
+        column.addView(button(getString(R.string.remote_unlock_open)) {
+            startActivity(Intent(this, RemoteUnlockActivity::class.java))
+        })
+
         column.addView(heading("Permissions and privileges"))
         permissions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         column.addView(permissions)
@@ -185,6 +193,15 @@ class MainActivity : Activity() {
     private fun refreshLater() = main.postDelayed({ refresh() }, 800)
 
     private fun refresh() {
+        val unlockType = RemoteUnlockStore(this).storedType()
+        remoteUnlockText.text = if (unlockType == null) {
+            getString(R.string.remote_unlock_state_off)
+        } else {
+            getString(
+                R.string.remote_unlock_state_on,
+                getString(if (unlockType == UnlockSecretType.PIN) R.string.remote_unlock_type_pin else R.string.remote_unlock_type_password),
+            )
+        }
         renderPermissions(rootChecked = null)
         worker.execute {
             val root = Privileges.root()
