@@ -41,7 +41,7 @@ screen control is possible.
 
 ## Remote unlock (opt-in)
 
-`android.screen.unlock` (high risk, approval required) types the lock-screen PIN or
+`android.screen.unlock` (high risk; approval as configured in your Hecate grants) types the lock-screen PIN or
 password into the keyguard through the accessibility service; `android.screen.lock` locks
 the screen. Remote unlock is **off by default** and is enabled only on the device, in
 *Hecate Lampad → Remote unlock…*, after an explicit risk acknowledgement:

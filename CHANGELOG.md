@@ -1,8 +1,15 @@
 # Changelog
 
+## 0.2.1 — 2026-12-07
+
+- Correct the remote unlock risk warning (EN/FR) and docs: `android.screen.unlock` is a
+  high-risk command like `shell.run`; whether it waits for operator approval is decided by
+  the Hecate grants (`requires_approval_for_shell`), not forced by the agent. The device-side
+  opt-in remains the only agent gate.
+
 ## 0.2.0 — 2026-12-07
 
-- Opt-in remote unlock: `android.screen.unlock` (high risk, approval required) types the
+- Opt-in remote unlock: `android.screen.unlock` (high risk) types the
   lock-screen PIN or password stored on the device (Android Keystore encrypted, never sent
   to Hecate) into the keyguard; one attempt, never retried, auto-disabled on failure.
   Enabled from a dedicated screen with an explicit risk warning (FLAG_SECURE).
