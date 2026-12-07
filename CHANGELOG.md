@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-07
+
+- Opt-in remote unlock: `android.screen.unlock` (high risk, approval required) types the
+  lock-screen PIN or password stored on the device (Android Keystore encrypted, never sent
+  to Hecate) into the keyguard; one attempt, never retried, auto-disabled on failure.
+  Enabled from a dedicated screen with an explicit risk warning (FLAG_SECURE).
+- `android.screen.lock` locks the screen; `android.status` reports `remote_unlock_enabled`
+  and `remote_unlock_type`.
+- French translation of the app strings.
+
 ## 0.1.1 — 2026-12-07
 
 - Fix the QR code scanner crashing on open (`NoClassDefFoundError: androidx.core.content.ContextCompat`): zxing-android-embedded needs `androidx.core` at runtime but does not ship it.

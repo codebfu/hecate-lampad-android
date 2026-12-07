@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 Gaultier HUBERT
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  French translation.
+-->
+<resources>
+    <string name="accessibility_label">Contrôle à distance Hecate Lampad</string>
+    <string name="accessibility_description">Permet à l\'agent Hecate Lampad de capturer l\'écran, de lire les éléments affichés et d\'injecter des appuis, balayages et du texte lorsqu\'une commande Hecate approuvée le demande. Les commandes sont signées par votre serveur Hecate et peuvent nécessiter l\'approbation d\'un opérateur.</string>
+    <string name="device_admin_label">Gestion de l\'appareil Hecate Lampad</string>
+    <string name="device_admin_description">Permet l\'installation silencieuse de paquets et le redémarrage lorsque l\'application est provisionnée comme propriétaire de l\'appareil.</string>
+    <string name="notification_channel">Service de l\'agent</string>
+    <string name="notification_running">Connecté à %1$s</string>
+    <string name="notification_waiting">En attente d\'enrôlement</string>
+    <string name="notification_install_channel">Installations de paquets</string>
+    <string name="notification_install_title">Installation de paquet à confirmer</string>
+    <string name="notification_install_text">Touchez pour confirmer l\'installation demandée par Hecate.</string>
+
+    <string name="remote_unlock_title">Déverrouillage à distance</string>
+    <string name="remote_unlock_open">Déverrouillage à distance…</string>
+    <string name="remote_unlock_intro">Permet à la commande Hecate android.screen.unlock de saisir à votre place le code PIN ou le mot de passe de l\'écran de verrouillage. Désactivé par défaut.</string>
+    <string name="remote_unlock_state_off">État : désactivé. Aucun code n\'est stocké sur cet appareil.</string>
+    <string name="remote_unlock_state_on">État : ACTIVÉ (%1$s). Le code est stocké chiffré sur cet appareil.</string>
+    <string name="remote_unlock_risks_title">À lire avant d\'activer</string>
+    <string name="remote_unlock_risks">• Toute personne autorisée à lancer android.screen.unlock sur cet appareil dans Hecate (et quiconque contrôle votre serveur Hecate ou sa clé de signature) peut déverrouiller votre téléphone et accéder à toutes vos données. La commande est à haut risque et soumise à approbation, mais elle n\'est pas plus sûre que vos contrôles d\'accès Hecate.\n\n• Votre code PIN / mot de passe est stocké sur cet appareil, chiffré avec une clé conservée dans le Keystore Android. Il ne quitte jamais l\'appareil et n\'est jamais envoyé à Hecate, mais un logiciel malveillant ou une compromission de cette application pourrait le récupérer.\n\n• Cela affaiblit la protection de votre écran de verrouillage. Ne l\'activez pas sur un téléphone contenant des données très sensibles.\n\n• Le déverrouillage est impossible après un redémarrage tant que vous n\'avez pas déverrouillé une première fois à la main (y compris après un redémarrage automatique).\n\n• Une seule tentative par commande, jamais répétée. Si la tentative échoue (code erroné ou modifié), le déverrouillage à distance se désactive et efface le code ; réactivez-le ici. Les échecs comptent quand même dans la temporisation de l\'écran de verrouillage.\n\n• Ne saisissez jamais ici un code ou mot de passe de contrainte (effacement) : le taper sur l\'écran de verrouillage effacerait l\'appareil.\n\n• Les schémas ne sont pas pris en charge. Le téléphone n\'est pas reverrouillé automatiquement : utilisez android.screen.lock.</string>
+    <string name="remote_unlock_accept">J\'ai lu et je comprends ces risques</string>
+    <string name="remote_unlock_type_pin">Code PIN</string>
+    <string name="remote_unlock_type_password">Mot de passe</string>
+    <string name="remote_unlock_secret_hint">Code PIN ou mot de passe de l\'écran de verrouillage</string>
+    <string name="remote_unlock_confirm_hint">Saisissez-le à nouveau</string>
+    <string name="remote_unlock_enable">Activer le déverrouillage à distance</string>
+    <string name="remote_unlock_disable">Désactiver et effacer le code</string>
+    <string name="remote_unlock_enabled_toast">Déverrouillage à distance activé</string>
+    <string name="remote_unlock_disabled_toast">Déverrouillage à distance désactivé, code effacé</string>
+    <string name="remote_unlock_need_accept">Cochez d\'abord la confirmation des risques.</string>
+    <string name="remote_unlock_error">Impossible d\'enregistrer le code : %1$s</string>
+</resources>

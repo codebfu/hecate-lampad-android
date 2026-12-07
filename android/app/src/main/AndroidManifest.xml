@@ -54,6 +54,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Opt-in screen for android.screen.unlock (not reachable from other apps). -->
+        <activity
+            android:name=".RemoteUnlockActivity"
+            android:exported="false"
+            android:label="@string/remote_unlock_title" />
+
         <!-- Portrait-locked scanner from zxing-android-embedded. -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"

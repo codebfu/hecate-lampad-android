@@ -39,6 +39,23 @@ Privileges are probed at runtime and reported as machine tags `android:shizuku`,
 `android:root` and `android:device-owner`; `gui:ready` + `display:android` appear when
 screen control is possible.
 
+## Remote unlock (opt-in)
+
+`android.screen.unlock` (high risk, approval required) types the lock-screen PIN or
+password into the keyguard through the accessibility service; `android.screen.lock` locks
+the screen. Remote unlock is **off by default** and is enabled only on the device, in
+*Hecate Lampad → Remote unlock…*, after an explicit risk acknowledgement:
+
+- the code is stored on the device only, encrypted with a non-exportable Android Keystore
+  key; it is never sent to or through Hecate and never logged;
+- one attempt per command, never retried; a failed attempt disables the feature and
+  erases the code (re-enable it on the device);
+- nothing is typed when the lock type on screen (PIN, password, pattern) does not match
+  the stored type; pattern locks are not supported;
+- it cannot work after a reboot until the device has been unlocked once by hand, and it
+  never re-locks automatically (use `android.screen.lock`);
+- never store a duress (wipe) PIN or password.
+
 ## Setup on a device
 
 1. Install the APK (from Hecate → Machines → Enrollment → *Latest packages*).
