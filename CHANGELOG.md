@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-07
+
+- Multi-touch through the accessibility service: `android.pinch` (two-finger zoom in/out
+  around a point, configurable distances, axis angle and duration) and `android.gesture`
+  (up to 10 simultaneous finger strokes with per-finger paths, start delay and duration:
+  rotations, multi-finger swipes, custom gestures). Points are kept on screen; both need
+  the accessibility service (`input` through Shizuku/root is single-pointer).
+
 ## 0.2.2 — 2026-12-07
 
 - Fix `android.screen.unlock` on phones with an under-display fingerprint sensor (Pixel,

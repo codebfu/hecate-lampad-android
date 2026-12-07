@@ -28,6 +28,7 @@ Hecate ──signed tasks──▶ hecate-lampad-core (Rust, pull loop)
 | Feature | No extra privilege | Shizuku | Root | Device owner |
 |---|---|---|---|---|
 | Screenshots, taps, swipes, text, UI tree | ✅ accessibility service | ✅ (`screencap`/`input` fallback) | ✅ | — |
+| Multi-touch: `android.pinch`, `android.gesture` (up to 10 fingers) | ✅ accessibility service | ❌ (`input` is single-pointer) | ❌ | — |
 | Arbitrary key events (`tab`, arrows, combos) | ❌ | ✅ | ✅ | — |
 | `shell.run` | app user | elevated | elevated (`su -c`) | — |
 | `system.reboot` | ❌ | ✅ | ✅ | ✅ |

@@ -94,6 +94,67 @@ class InputController(private val screen: Screen) {
         return jsonResult("ok" to true, "from" to JSONObject().put("x", x0).put("y", y0), "to" to JSONObject().put("x", x1).put("y", y1))
     }
 
+    /** `android.pinch`: two fingers moving symmetrically around a point. */
+    fun pinch(params: JSONObject): BridgeResult {
+        val service = requireMultiTouch()
+        val display = displayOf(params)
+        val cx = if (params.has("x")) params.getDouble("x").toFloat() else display.width / 2f
+        val cy = if (params.has("y")) params.getDouble("y").toFloat() else display.height / 2f
+        val strokes = invalidParams {
+            MultiTouch.pinch(
+                cx,
+                cy,
+                params.getDouble("start_distance").toFloat(),
+                params.getDouble("end_distance").toFloat(),
+                params.optDouble("angle", 0.0),
+                params.optLong("duration_ms", MultiTouch.DEFAULT_PINCH_MS),
+            )
+        }
+        val (onScreen, clamped) = MultiTouch.clamp(strokes, display.width, display.height)
+        service.gesture(onScreen, display.id)
+        val zoom = when {
+            params.getDouble("end_distance") > params.getDouble("start_distance") -> "in"
+            params.getDouble("end_distance") < params.getDouble("start_distance") -> "out"
+            else -> "none"
+        }
+        return jsonResult("ok" to true, "x" to cx.roundToInt(), "y" to cy.roundToInt(), "zoom" to zoom, "clamped" to clamped)
+    }
+
+    /** `android.gesture`: up to 10 simultaneous finger strokes. */
+    fun gesture(params: JSONObject): BridgeResult {
+        val service = requireMultiTouch()
+        val display = displayOf(params)
+        val strokes = invalidParams { MultiTouch.parseGesture(params) }
+        val (onScreen, clamped) = MultiTouch.clamp(strokes, display.width, display.height)
+        service.gesture(onScreen, display.id)
+        return jsonResult(
+            "ok" to true,
+            "fingers" to onScreen.size,
+            "duration_ms" to onScreen.maxOf { it.startMs + it.durationMs },
+            "clamped" to clamped,
+        )
+    }
+
+    /** Multi-touch only exists through accessibility gestures (`input` is single-pointer). */
+    private fun requireMultiTouch(): LampadAccessibilityService = service()
+        ?: throw BridgeException(
+            "no_active_gui_session",
+            "multi-touch gestures need the Hecate Lampad accessibility service (Settings → Accessibility)",
+        )
+
+    private fun displayOf(params: JSONObject): Screen.DisplayInfo {
+        val id = params.optInt("display", android.view.Display.DEFAULT_DISPLAY)
+        return screen.displays().firstOrNull { it.id == id } ?: throw BridgeException("not_found", "invalid display $id")
+    }
+
+    private fun <T> invalidParams(block: () -> T): T = try {
+        block()
+    } catch (error: IllegalArgumentException) {
+        throw BridgeException("remote", error.message ?: "invalid parameters")
+    } catch (error: org.json.JSONException) {
+        throw BridgeException("remote", error.message ?: "invalid parameters")
+    }
+
     fun type(params: JSONObject): BridgeResult {
         val text = params.optString("text", "")
         if (text.isEmpty()) throw BridgeException("remote", "text required")
