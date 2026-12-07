@@ -60,7 +60,7 @@ class KeyguardUnlocker(private val context: Context, private val store: RemoteUn
         val service = LampadAccessibilityService.require()
         wakeScreen()
         if (!keyguard.isDeviceSecure) {
-            showBouncer(service)
+            showBouncer(service, 0)
             return waitForUnlock("swipe")
         }
 
@@ -72,7 +72,7 @@ class KeyguardUnlocker(private val context: Context, private val store: RemoteUn
             var bouncer = findBouncer(service)
             var swipes = 0
             while (!bouncer.visible && swipes < BOUNCER_SWIPES) {
-                showBouncer(service)
+                showBouncer(service, swipes)
                 swipes++
                 bouncer = findBouncer(service)
             }
@@ -123,18 +123,39 @@ class KeyguardUnlocker(private val context: Context, private val store: RemoteUn
                 PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
                 "hecate-lampad:unlock",
             ).acquire(5_000)
-            Thread.sleep(500)
+            // Leaving always-on display takes a moment before the lock screen
+            // accepts gestures.
+            Thread.sleep(1_200)
         }
     }
 
-    /** Swipe up on the lock screen to reveal the PIN/password bouncer. */
-    private fun showBouncer(service: LampadAccessibilityService) {
+    /**
+     * Swipe up on the lock screen to reveal the PIN/password bouncer. The
+     * lane avoids the device-entry icon: on phones with an under-display
+     * fingerprint sensor a swipe crossing it is taken as a sensor touch and the
+     * bouncer never shows. Each retry uses the next lane.
+     */
+    private fun showBouncer(service: LampadAccessibilityService, attempt: Int) {
         val display = Screen(context).primary()
-        val x = display.width / 2f
+        val lanes = BouncerSwipe.lanes(display.width, deviceEntryIconSpan(service))
+        val x = lanes[attempt % lanes.size]
         // A long, unhurried swipe: short or fast flicks are ignored by some
         // lock screens (Android 15 SystemUI on the emulator).
         service.stroke(listOf(x to display.height * 0.80f, x to display.height * 0.15f), 500)
         Thread.sleep(900)
+    }
+
+    /** Horizontal span of the fingerprint / lock icon on the lock screen, if any. */
+    private fun deviceEntryIconSpan(service: LampadAccessibilityService): IntRange? {
+        fun find(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+            val id = node.viewIdResourceName.orEmpty()
+            if (node.isVisibleToUser && (id.contains("device_entry_icon") || id.contains("lock_icon"))) return node
+            for (i in 0 until node.childCount) node.getChild(i)?.let { child -> find(child)?.let { return it } }
+            return null
+        }
+        val icon = systemUiRoots(service).firstNotNullOfOrNull { find(it) } ?: return null
+        val bounds = android.graphics.Rect().also { icon.getBoundsInScreen(it) }
+        return if (bounds.width() > 0) bounds.left..bounds.right else null
     }
 
     private fun systemUiRoots(service: LampadAccessibilityService): List<AccessibilityNodeInfo> {
@@ -217,4 +238,18 @@ class KeyguardUnlocker(private val context: Context, private val store: RemoteUn
     fun putStatus(target: JSONObject): JSONObject = target
         .put("remote_unlock_enabled", store.isEnabled())
         .put("remote_unlock_type", store.storedType()?.name?.lowercase() ?: JSONObject.NULL)
+}
+
+/** Choice of the vertical swipe lane used to reveal the bouncer (pure, unit-tested). */
+object BouncerSwipe {
+    private val FRACTIONS = listOf(0.5f, 0.25f, 0.75f)
+
+    /** X positions to swipe on, in order, skipping lanes near [avoid] (the device-entry icon). */
+    fun lanes(width: Int, avoid: IntRange?): List<Float> {
+        val margin = width * 0.1f
+        val lanes = FRACTIONS.map { width * it }.filter { x ->
+            avoid == null || x < avoid.first - margin || x > avoid.last + margin
+        }
+        return lanes.ifEmpty { listOf(width * 0.1f) }
+    }
 }
