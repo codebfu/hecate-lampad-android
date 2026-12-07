@@ -104,16 +104,25 @@ class LampadAccessibilityService : AccessibilityService() {
     }
 
     /** Dispatch a single-stroke gesture and wait for completion. */
-    fun stroke(points: List<Pair<Float, Float>>, durationMs: Long, displayId: Int = Display.DEFAULT_DISPLAY) {
-        require(points.isNotEmpty())
-        val path = Path().apply {
-            moveTo(points[0].first.coerceAtLeast(0f), points[0].second.coerceAtLeast(0f))
-            for ((x, y) in points.drop(1)) lineTo(x.coerceAtLeast(0f), y.coerceAtLeast(0f))
+    fun stroke(points: List<Pair<Float, Float>>, durationMs: Long, displayId: Int = Display.DEFAULT_DISPLAY) =
+        gesture(listOf(Stroke(points, 0, durationMs.coerceIn(1, 60_000))), displayId)
+
+    /** Dispatch strokes together (one per finger, multi-touch) and wait for completion. */
+    fun gesture(strokes: List<Stroke>, displayId: Int = Display.DEFAULT_DISPLAY) {
+        require(strokes.isNotEmpty() && strokes.all { it.points.isNotEmpty() })
+        if (strokes.size > GestureDescription.getMaxStrokeCount()) {
+            throw BridgeException("display_unsupported", "at most ${GestureDescription.getMaxStrokeCount()} fingers per gesture")
         }
-        val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, durationMs.coerceIn(1, 60_000)))
-            .setDisplayId(displayId)
-            .build()
+        val builder = GestureDescription.Builder().setDisplayId(displayId)
+        for (stroke in strokes) {
+            val path = Path().apply {
+                moveTo(stroke.points[0].first.coerceAtLeast(0f), stroke.points[0].second.coerceAtLeast(0f))
+                for ((x, y) in stroke.points.drop(1)) lineTo(x.coerceAtLeast(0f), y.coerceAtLeast(0f))
+            }
+            builder.addStroke(GestureDescription.StrokeDescription(path, stroke.startMs, stroke.durationMs))
+        }
+        val gesture = builder.build()
+        val durationMs = strokes.maxOf { it.startMs + it.durationMs }
         val latch = CountDownLatch(1)
         val completed = AtomicReference(false)
         val dispatched = dispatchGesture(gesture, object : GestureResultCallback() {

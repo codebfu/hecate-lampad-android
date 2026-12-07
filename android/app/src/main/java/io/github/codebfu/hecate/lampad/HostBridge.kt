@@ -80,6 +80,8 @@ class HostBridge(private val context: Context) {
         "android.screen.wake" -> wake()
         "android.screen.unlock" -> unlocker.unlock()
         "android.screen.lock" -> unlocker.lock()
+        "android.pinch" -> input.pinch(params)
+        "android.gesture" -> input.gesture(params)
         "android.ui.dump" -> ui.dump(params)
         "android.ui.click" -> ui.click(params)
         "android.app.list" -> apps.list(params)
