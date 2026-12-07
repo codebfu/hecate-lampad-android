@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.1 — 2026-12-07
+
+- Fix the QR code scanner crashing on open (`NoClassDefFoundError: androidx.core.content.ContextCompat`): zxing-android-embedded needs `androidx.core` at runtime but does not ship it.
+
+## 0.1.0 — 2026-12-06
 
 - Initial Android lampad: a single APK (minSdk 30, arm64-v8a + x86_64) embedding
   hecate-lampad-core through a Rust JNI library and an in-process host bridge.

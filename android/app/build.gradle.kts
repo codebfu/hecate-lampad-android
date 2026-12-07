@@ -100,6 +100,9 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // zxing-android-embedded calls androidx.core (ContextCompat) for the camera
+    // permission but does not ship it: without this the scanner crashes on open.
+    implementation("androidx.core:core:1.16.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
