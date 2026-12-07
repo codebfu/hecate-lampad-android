@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 — 2026-12-07
+
+- Fix `android.screen.unlock` on phones with an under-display fingerprint sensor (Pixel,
+  GrapheneOS): the swipe that reveals the bouncer now avoids the device-entry icon, which
+  otherwise took the gesture as a sensor touch. Each retry uses another lane, and the
+  unlock waits longer after leaving always-on display.
+
 ## 0.2.1 — 2026-12-07
 
 - Correct the remote unlock risk warning (EN/FR) and docs: `android.screen.unlock` is a
